@@ -13,6 +13,9 @@ app = FastAPI(
     title="WalletGuard Fraud Detection API",
     version="1.0.0",
     description="Scores TRANSFER and CASH_OUT transactions for fraud risk.",
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
+    openapi_url="/api/openapi.json",
 )
 app.add_middleware(
     CORSMiddleware,
@@ -43,7 +46,7 @@ async def report_processing_time(request: Request, call_next):
 
 @app.get("/")
 def root() -> dict[str, str]:
-    return {"service": "WalletGuard", "docs": "/docs"}
+    return {"service": "WalletGuard", "docs": "/api/docs"}
 
 
 @app.get("/health")
@@ -90,8 +93,10 @@ def predict(transaction: Transaction) -> PredictionResponse:
     )
 
 
-app.mount(
-    "/dashboard",
-    StaticFiles(directory=PROJECT_ROOT / "public", html=True),
-    name="dashboard",
-)
+# On Vercel, public/ is served by the CDN and is not bundled with the function.
+if (PROJECT_ROOT / "public").is_dir():
+    app.mount(
+        "/dashboard",
+        StaticFiles(directory=PROJECT_ROOT / "public", html=True),
+        name="dashboard",
+    )

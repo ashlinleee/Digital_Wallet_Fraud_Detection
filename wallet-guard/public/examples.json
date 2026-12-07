@@ -1,0 +1,54 @@
+[
+ {
+  "label": "genuine",
+  "source": "PaySim held-out test set (steps 401\u2013743)",
+  "transaction": {
+   "type": "TRANSFER",
+   "step": 692,
+   "amount": 312115.73,
+   "oldbalanceOrg": 432783.0,
+   "newbalanceOrig": 120667.27,
+   "oldbalanceDest": 98301.84,
+   "newbalanceDest": 410417.57
+  }
+ },
+ {
+  "label": "genuine",
+  "source": "PaySim held-out test set (steps 401\u2013743)",
+  "transaction": {
+   "type": "CASH_OUT",
+   "step": 548,
+   "amount": 137186.05,
+   "oldbalanceOrg": 199860.0,
+   "newbalanceOrig": 62673.95,
+   "oldbalanceDest": 93963.54,
+   "newbalanceDest": 231149.59
+  }
+ },
+ {
+  "label": "fraud",
+  "source": "PaySim held-out test set (steps 401\u2013743)",
+  "transaction": {
+   "type": "TRANSFER",
+   "step": 638,
+   "amount": 1559540.62,
+   "oldbalanceOrg": 1559540.62,
+   "newbalanceOrig": 0.0,
+   "oldbalanceDest": 0.0,
+   "newbalanceDest": 0.0
+  }
+ },
+ {
+  "label": "fraud",
+  "source": "PaySim held-out test set (steps 401\u2013743)",
+  "transaction": {
+   "type": "CASH_OUT",
+   "step": 710,
+   "amount": 33613.11,
+   "oldbalanceOrg": 33613.11,
+   "newbalanceOrig": 0.0,
+   "oldbalanceDest": 0.0,
+   "newbalanceDest": 33613.11
+  }
+ }
+]

@@ -5,146 +5,137 @@
 <title>WalletGuard · Mobile Payment Fraud Detection</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0b0f17;--panel:#121826;--panel2:#18202f;--line:#243047;--text:#e6ebf5;--mute:#8b97ad;--acc:#5b8cff;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-header{border-bottom:1px solid var(--line);background:#0d1320cc;backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-.logo{font-weight:700;letter-spacing:.2px}.logo span{color:var(--acc)}
-nav a{color:var(--mute);text-decoration:none;margin-left:22px;font-size:14px}nav a:hover{color:var(--text)}
-.hero{padding:46px 0 26px}.hero h1{font-size:34px;margin:0 0 8px}.hero p{color:var(--mute);max-width:760px;margin:0}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 10px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.kpi b{display:block;font-size:24px}.kpi small{color:var(--mute)}
-section{padding:34px 0}h2{font-size:22px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 20px}
-.grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
-label{display:block;font-size:12px;color:var(--mute);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
-input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit}
-input:focus,select:focus{outline:none;border-color:var(--acc)}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.chip{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
-.chip:hover{border-color:var(--acc)}
-button.go{margin-top:18px;width:100%;background:var(--acc);border:0;color:#fff;font-weight:600;padding:12px;border-radius:10px;font-size:15px;cursor:pointer}
-button.go:disabled{opacity:.6}
-.gauge{display:flex;align-items:center;gap:22px}
-.ring{width:150px;height:150px;flex:none}
-.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:13px}
-.APPROVE{background:#22c55e22;color:var(--ok)}.REVIEW{background:#f59e0b22;color:var(--warn)}.HOLD{background:#ef444422;color:var(--bad)}
-.mono{font-family:"JetBrains Mono",monospace;font-size:13px}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500;font-size:12px;text-transform:uppercase}
-tr.best td{background:#5b8cff14}
-.bars .row{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
-.bar{height:10px;background:var(--panel2);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
-.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cmp .box{background:var(--panel2);border-radius:12px;padding:14px}
-.cmp .big{font-size:26px;font-weight:700}
-.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:s}
-.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
-.step:before{counter-increment:s;content:counter(s);position:absolute;top:-10px;left:14px;background:var(--acc);color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:12px;font-weight:700}
-.step h4{margin:8px 0 4px;font-size:14px}.step p{margin:0;color:var(--mute);font-size:13px}
-.muted{color:var(--mute)}.err{color:var(--bad)}
-footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mute);font-size:13px;margin-top:30px}
-@media(max-width:900px){.grid2,.kpis,.flow,.cmp{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
-@media(max-width:560px){.kpis,.flow,.fields,.cmp{grid-template-columns:1fr}nav{display:none}}
-</style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
 <header><div class="wrap"><div class="logo">Wallet<span>Guard</span></div>
-<nav><a href="#predict">Score</a><a href="#model">Model</a><a href="#features">Features</a><a href="#policy">Policy</a><a href="/api/docs" target="_blank">API docs</a></nav></div></header>
+<button class="menu" id="menu" aria-label="Menu">☰</button>
+<nav id="nav"><a href="#predict">Score</a><a href="#model">Model</a><a href="#features">Features</a><a href="#policy">Protection &amp; appeals</a><a href="/api/docs" target="_blank" rel="noopener">API docs</a></nav></div></header>
 
 <div class="wrap">
 <div class="hero"><h1>Mobile Payment Fraud Detection</h1>
-<p>Real-time scoring of TRANSFER and CASH_OUT transactions on the PaySim dataset using balance-error features and a class-weighted gradient-boosted tree model, served through FastAPI.</p>
+<p>Hybrid screening of PaySim TRANSFER and CASH_OUT transactions: input validation, a calibrated XGBoost risk score, and independent financial-consistency rules. The ML score and the policy decision are kept separate.</p>
+<p class="disclaimer">PaySim is a <b>synthetic</b> simulation. Results here do not guarantee real-world fraud-detection performance. This demo is not connected to any bank or payment system. Amounts are in PaySim's unspecified currency units.</p>
 <div class="kpis" id="kpis"></div></div>
 
-<section id="predict"><h2>Score a transaction</h2><p class="sub">Pick a preset or enter values. The API computes the engineered features and returns a probability and a decision.</p>
+<!-- ================= SCORING ================= -->
+<section id="predict"><h2>Score a transaction</h2>
+<p class="sub">Choose a scenario or enter values. Malformed input is rejected; suspicious but valid records are analysed.</p>
 <div class="grid2">
 <div class="card">
-<div class="presets">
-<button class="chip" data-p="legit">✅ Normal cash-out</button>
-<button class="chip" data-p="drain">🚨 Account drain (transfer)</button>
-<button class="chip" data-p="mule">⚠️ Money never arrives</button>
+ <div class="seg" role="radiogroup" aria-label="Scoring mode">
+  <button type="button" class="segb on" data-mode="post_transaction" role="radio" aria-checked="true">Post-transaction monitoring</button>
+  <button type="button" class="segb" data-mode="pre_transaction" role="radio" aria-checked="false">Pre-transaction authorization</button>
+ </div>
+ <p class="hint" id="modeHint"></p>
+ <div class="presets" id="presets"></div>
+ <details class="realex"><summary>Real held-out PaySim test transactions (ground truth shown)</summary><div class="presets" id="realPresets"><span class="muted">Loading…</span></div></details>
+ <form id="f" novalidate>
+ <div class="fields">
+  <div><label for="type">Transaction type</label><select id="type" name="type"><option>TRANSFER</option><option>CASH_OUT</option></select></div>
+  <div><label for="amount">Amount</label><input id="amount" name="amount" inputmode="decimal" autocomplete="off"><small class="ferr" data-for="amount"></small></div>
+
+  <div class="full timebox">
+   <label>Simulated transaction time <span class="tip" tabindex="0" title="PaySim simulates 30 days in hourly steps. This is when the transaction happened in the simulation, not how long it took. step = day × 24 + hour; hour-level resolution only.">ⓘ</span></label>
+   <div class="trio">
+    <div><select id="day" aria-label="Simulated day"></select></div>
+    <div><select id="hour" aria-label="Hour of day"></select></div>
+    <div class="steptag">PaySim step <b class="mono" id="stepShow">–</b></div>
+   </div>
+   <details class="adv"><summary>Advanced: enter raw step</summary>
+    <input id="step" name="step" inputmode="numeric" autocomplete="off" aria-label="Raw PaySim step"><small class="hint">Valid range 1–743 (day 0 01:00 … day 30 23:00).</small>
+   </details>
+   <small class="ferr" data-for="step"></small>
+  </div>
+
+  <div><label for="oldbalanceOrg">Sender balance before</label><input id="oldbalanceOrg" name="oldbalanceOrg" inputmode="decimal" autocomplete="off"><small class="ferr" data-for="oldbalanceOrg"></small></div>
+  <div class="post"><label for="newbalanceOrig">Sender balance after</label><input id="newbalanceOrig" name="newbalanceOrig" inputmode="decimal" autocomplete="off" placeholder="blank = unknown"><small class="ferr" data-for="newbalanceOrig"></small></div>
+  <div><label for="oldbalanceDest">Receiver balance before</label><input id="oldbalanceDest" name="oldbalanceDest" inputmode="decimal" autocomplete="off"><small class="ferr" data-for="oldbalanceDest"></small></div>
+  <div class="post"><label for="newbalanceDest">Receiver balance after</label><input id="newbalanceDest" name="newbalanceDest" inputmode="decimal" autocomplete="off" placeholder="blank = unknown"><small class="ferr" data-for="newbalanceDest"></small></div>
+  <div class="post full"><label for="settlement">Settlement status</label><select id="settlement" name="settlement_status"><option value="COMPLETED">Completed</option><option value="PENDING">Pending (receiver credit may still be in flight)</option></select></div>
+ </div>
+ <button class="go" id="go" type="submit">Score transaction</button>
+ </form>
 </div>
-<form id="f"><div class="fields">
-<div><label>Type</label><select name="type"><option>TRANSFER</option><option>CASH_OUT</option></select></div>
-<div><label>Step (hour index)</label><input name="step" type="number" min="1" value="1"></div>
-<div><label>Amount</label><input name="amount" type="number" step="any" min="0" required></div>
-<div></div>
-<div><label>Sender balance before</label><input name="oldbalanceOrg" type="number" step="any" min="0" required></div>
-<div><label>Sender balance after</label><input name="newbalanceOrig" type="number" step="any" min="0" required></div>
-<div><label>Receiver balance before</label><input name="oldbalanceDest" type="number" step="any" min="0" required></div>
-<div><label>Receiver balance after</label><input name="newbalanceDest" type="number" step="any" min="0" required></div>
-</div><button class="go" id="go">Score transaction</button></form>
-</div>
-<div class="card" id="out"><p class="muted">Result will appear here.</p></div>
+<div class="card" id="out" aria-live="polite"><p class="muted">The result will appear here.</p></div>
 </div></section>
 
-<section id="model"><h2>Model comparison</h2><p class="sub">Untouched, natural-prevalence hold-out test set. Metrics are shown at 0.5 except the explicitly named validation-threshold row. PR-AUC is primary because fraud is only ~0.3% of rows.</p>
-<div class="grid2"><div class="card"><table id="tbl"></table></div>
-<div class="card"><h3 style="margin-top:0;font-size:16px">Precision–Recall curve (deployed model)</h3><svg id="pr" viewBox="0 0 320 240" style="width:100%"></svg></div></div></section>
+<!-- ================= MODEL ================= -->
+<section id="model"><h2>Model evaluation</h2>
+<p class="sub" id="modelSub">All numbers below are loaded from files exported by the training pipeline (<span class="mono">reports/model_metrics.json</span>) and the latency benchmark.</p>
+<div class="grid3" id="dataCards"></div>
+<div class="card mt"><h3>Chronological split</h3><div class="tscroll"><table id="splitTbl"></table></div>
+<p class="hint">Models are trained on earlier simulated hours and tested on later ones, which mimics scoring future transactions. Fraud prevalence rises in later steps of PaySim, so test-set precision is not directly comparable with the training period.</p></div>
+<div class="tabs mt" id="modeTabs"><button class="tab on" data-m="post_transaction">Post-transaction model</button><button class="tab" data-m="pre_transaction">Pre-transaction model</button></div>
+<div class="card"><h3>Model comparison <small class="muted">(untouched test set, threshold 0.5)</small></h3><div class="tscroll"><table id="tbl"></table></div>
+<p class="hint">AP = average precision (step-wise). PR-AUC = trapezoidal area under the PR curve. Accuracy is shown but not used for selection: ~99.7% of rows are genuine.</p>
+<div class="why" id="why"></div></div>
+<div class="grid2 mt">
+ <div class="card"><h3>Operating points <small class="muted">(selected model, calibrated score, test set)</small></h3><div id="ops"></div></div>
+ <div class="card"><h3>Calibration</h3><div id="calib"></div></div>
+</div>
+<div class="grid2 mt">
+ <div class="card"><h3>Precision–recall (selected, test)</h3><svg id="prc" viewBox="0 0 320 240" class="chart" role="img" aria-label="precision recall curve"></svg></div>
+ <div class="card"><h3>Feature importance (gain share)</h3><div class="bars" id="imp"></div></div>
+</div>
+<div class="card mt"><h3>Policy outcome on the test set <small class="muted">(ML + rules)</small></h3><div class="tscroll" id="policyEval"></div></div>
+<div class="card mt"><h3>Exported plots</h3><div class="gallery" id="gallery"></div></div>
+<div class="card mt"><h3>API latency benchmarks</h3><div id="lat"><p class="muted">No benchmark file found.</p></div></div>
+</section>
 
-<section id="features"><h2>Why balance-error features work</h2><p class="sub"><span class="mono">origBalanceError = oldbalanceOrg − amount − newbalanceOrig</span> and <span class="mono">destBalanceError = oldbalanceDest + amount − newbalanceDest</span>. These are indicators, not proof; synthetic PaySim balance behavior may not generalize to a real wallet.</p>
-<div class="grid2"><div class="card"><div class="cmp" id="cmp"></div></div>
-<div class="card"><h3 style="margin-top:0;font-size:16px">XGBoost feature importance</h3><div class="bars" id="imp"></div></div></div></section>
+<!-- ================= FEATURES ================= -->
+<section id="features"><h2>Feature engineering</h2>
+<p class="sub"><span class="mono">origBalanceError = oldbalanceOrg − amount − newbalanceOrig</span> · <span class="mono">destBalanceError = oldbalanceDest + amount − newbalanceDest</span>. These are indicators, not proof.</p>
+<div class="grid2">
+<div class="card"><h3>Before vs after feature engineering</h3><div id="fe"></div></div>
+<div class="card"><h3>Feature-group ablation (validation only)</h3><div id="abl"></div></div>
+</div>
+<div class="card mt"><h3>Feature catalogue</h3><div class="tscroll"><table id="featTbl"></table></div></div>
+</section>
 
-<section id="policy"><h2>Customer-protection & appeal flow</h2><p class="sub">The model never freezes a whole wallet. A false positive on a genuine user can block rent, salary or medical payments, so actions are proportional and reversible.</p>
+<!-- ================= POLICY ================= -->
+<section id="policy"><h2>Customer protection &amp; appeals</h2>
+<p class="sub">An ML score alone never freezes a wallet. Holds apply to one transaction, are explained, and can be appealed.</p>
 <div class="flow">
-<div class="step"><h4>Score</h4><p>&lt;0.5 approve · 0.5–selected validation threshold review · at/above that threshold hold this transaction only.</p></div>
-<div class="step"><h4>Notify instantly</h4><p>Push/SMS explaining the pause in plain language, with an "It was me" button.</p></div>
-<div class="step"><h4>Step-up verify</h4><p>OTP / biometric. Passing it releases the payment automatically.</p></div>
-<div class="step"><h4>Human review</h4><p>Analyst decides within 30 min (SLA); can see features & reason codes.</p></div>
-<div class="step"><h4>Appeal & learn</h4><p>Appeal channel, max 24h resolution, compensation for wrongful holds; outcomes relabel training data.</p></div>
-</div></section>
+<div class="step"><h4>Flag</h4><p>ML score or rule flags one transaction.</p></div>
+<div class="step"><h4>Hold this payment</h4><p>Only this payment pauses; the wallet stays usable.</p></div>
+<div class="step"><h4>Notify</h4><p>Plain-language reason sent to the customer.</p></div>
+<div class="step"><h4>Verify identity</h4><p>OTP / biometric step-up.</p></div>
+<div class="step"><h4>Confirm or dispute</h4><p>"It was me" releases; "Not me" escalates.</p></div>
+<div class="step"><h4>Human review</h4><p>Analyst sees score, rules and reasons.</p></div>
+<div class="step"><h4>Resolve</h4><p>Release, reject or escalate.</p></div>
+<div class="step"><h4>Audit trail</h4><p>Every step is logged with time and actor.</p></div>
 </div>
-<footer><div class="wrap">Case Study 24 · Foundations of AI, ML &amp; DS + ML Model Building · Dataset: PaySim (Kaggle)</div></footer>
-
-<script>
-const P={legit:{type:"CASH_OUT",step:14,amount:5000,oldbalanceOrg:20000,newbalanceOrig:15000,oldbalanceDest:1000,newbalanceDest:6000},
-drain:{type:"TRANSFER",step:3,amount:181000,oldbalanceOrg:181000,newbalanceOrig:0,oldbalanceDest:0,newbalanceDest:0},
-mule:{type:"CASH_OUT",step:2,amount:250000,oldbalanceOrg:250000,newbalanceOrig:0,oldbalanceDest:40000,newbalanceDest:40000}};
-const f=document.getElementById('f'),out=document.getElementById('out');
-const fill=p=>{for(const k in p)f.elements[k].value=p[k]};fill(P.legit);
-document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{fill(P[c.dataset.p]);f.requestSubmit()});
-const fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:2});
-f.onsubmit=async e=>{e.preventDefault();const b=document.getElementById('go');b.disabled=true;b.textContent='Scoring…';
- const body=Object.fromEntries(new FormData(f));for(const k in body)if(k!=='type')body[k]=Number(body[k]);
- const t=performance.now();
- try{const r=await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const rt=performance.now()-t;const d=await r.json();if(!r.ok)throw new Error(JSON.stringify(d.detail||d));
-  const p=d.fraud_probability,col=d.decision==='HOLD'?'var(--bad)':d.decision==='REVIEW'?'var(--warn)':'var(--ok)',C=2*Math.PI*60;
-  const ef=d.engineered_features;
-  out.innerHTML=`<div class="gauge"><svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="60" fill="none" stroke="#243047" stroke-width="14"/>
-  <circle cx="75" cy="75" r="60" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 75 75)"/>
-  <text x="75" y="80" text-anchor="middle" fill="#e6ebf5" font-size="24" font-weight="700">${(p*100).toFixed(p<0.01?3:1)}%</text></svg>
-  <div><span class="badge ${d.decision}">${d.decision}</span><p style="margin:10px 0 0">${d.action}</p></div></div>
-  <table style="margin-top:18px"><tr><th>Engineered feature</th><th>Value</th></tr>
-  <tr><td>origBalanceError</td><td class="mono">${fmt(ef.origBalanceError)}</td></tr>
-  <tr><td>destBalanceError</td><td class="mono">${fmt(ef.destBalanceError)}</td></tr>
-  <tr><td>Receiver balance 0 → 0</td><td class="mono">${ef.destZeroBoth?'yes':'no'}</td></tr>
-  <tr><td>Hour of day</td><td class="mono">${ef.hour}</td></tr></table>
-  <p class="muted mono" style="margin-top:12px">model ${d.model_latency_ms} ms · server ${r.headers.get('X-Process-Time-ms')||'–'} ms · round-trip ${rt.toFixed(1)} ms</p>`;
- }catch(err){out.innerHTML=`<p class="err">Request failed: ${err.message}</p>`}
- b.disabled=false;b.textContent='Score transaction'};
-
-fetch('metrics.json').then(r=>r.json()).then(m=>{
- const best=m.results.find(r=>r.model==='engineered_scale_pos_weight_validation_threshold');
- const raw=m.results.find(r=>r.model==='raw_scale_pos_weight');
- const engineered=m.results.find(r=>r.model==='engineered_scale_pos_weight');
- document.getElementById('kpis').innerHTML=[[fmt(m.rows),'TRANSFER + CASH_OUT rows'],[fmt(m.frauds)+` (${(m.frauds/m.rows*100).toFixed(2)}%)`,'fraud cases'],[best.pr_auc,'PR-AUC (deployed)'],[(best.recall*100).toFixed(1)+'% / '+(best.fpr*100).toFixed(4)+'%','recall / false-positive rate']].map(([a,b])=>`<div class="kpi"><b>${a}</b><small>${b}</small></div>`).join('');
- document.getElementById('tbl').innerHTML='<tr><th>Model</th><th>Threshold</th><th>PR-AUC</th><th>Recall</th><th>Precision</th><th>FPR</th><th>FP</th></tr>'+m.results.map(r=>`<tr class="${r.model==='engineered_scale_pos_weight_validation_threshold'?'best':''}"><td>${r.model}${r.model==='engineered_scale_pos_weight_validation_threshold'?' ★':''}</td><td>${Number(r.threshold).toFixed(4)}</td><td>${Number(r.pr_auc).toFixed(4)}</td><td>${(r.recall*100).toFixed(2)}%</td><td>${(r.precision*100).toFixed(2)}%</td><td>${(r.fpr*100).toFixed(4)}%</td><td>${fmt(r.fp)}</td></tr>`).join('');
- const s=document.getElementById('pr'),X=r=>40+r*265,Y=p=>210-p*190;
- let g='';for(let i=0;i<=4;i++){g+=`<line x1="40" x2="305" y1="${Y(i/4)}" y2="${Y(i/4)}" stroke="#243047"/><text x="34" y="${Y(i/4)+4}" fill="#8b97ad" font-size="10" text-anchor="end">${i/4}</text><text x="${X(i/4)}" y="226" fill="#8b97ad" font-size="10" text-anchor="middle">${i/4}</text>`}
- const pts=m.pr_curve.map(c=>`${X(c.r)},${Y(c.p)}`).join(' ');
- s.innerHTML=g+`<polyline points="${pts}" fill="none" stroke="#5b8cff" stroke-width="2.5"/><text x="172" y="239" fill="#8b97ad" font-size="10" text-anchor="middle">Recall</text><text x="10" y="115" fill="#8b97ad" font-size="10" transform="rotate(-90 10 115)" text-anchor="middle">Precision</text>`;
- const st=m.stats,pc=v=>(v*100).toFixed(1)+'%';
- document.getElementById('cmp').innerHTML=`
- <div class="box"><small class="muted">errorBalanceOrig ≠ 0</small><div class="big" style="color:var(--bad)">${pc(st.fraud_errOrig_nonzero)}</div><small>of fraud</small><div class="big" style="color:var(--ok)">${pc(st.legit_errOrig_nonzero)}</div><small>of legit</small></div>
- <div class="box"><small class="muted">Receiver balance stays 0 → 0</small><div class="big" style="color:var(--bad)">${pc(st.fraud_destZero)}</div><small>of fraud</small><div class="big" style="color:var(--ok)">${pc(st.legit_destZero)}</div><small>of legit</small></div>
- <div class="box" style="grid-column:1/-1"><small class="muted">Raw → engineered features (same weighted XGBoost training approach)</small><div class="big">PR-AUC ${raw.pr_auc.toFixed(4)} → ${engineered.pr_auc.toFixed(4)}</div><small>False positives ${fmt(raw.fp)} → ${fmt(engineered.fp)} at threshold 0.5</small></div>`;
- const imp=Object.entries(m.importance).sort((a,b)=>b[1]-a[1]).slice(0,8),mx=imp[0][1]||1;
- document.getElementById('imp').innerHTML=imp.map(([k,v])=>`<div class="row"><span class="mono">${k}</span><div class="bar"><i style="width:${Math.max(v,0)/mx*100}%"></i></div><span class="mono">${v.toFixed(3)}</span></div>`).join('');
-});
-</script>
+<div class="sim"><b>SIMULATION</b> — notifications, OTPs, holds and reviews below happen only in your browser (localStorage). No real account, bank or payment system is involved.</div>
+<div class="grid2 mt">
+<div class="card"><h3>Customer view: cases &amp; appeals</h3>
+ <p class="hint">Cases are created automatically when a scored transaction is VERIFY, REVIEW or HOLD.</p>
+ <div id="cases"><p class="muted">No cases yet — score a transaction above.</p></div>
+ <h3 class="mt">Submit an appeal</h3>
+ <form id="appeal" novalidate>
+  <label for="apTx">Transaction ID</label><select id="apTx"></select>
+  <label for="apReason" class="mt8">Reason for appeal</label>
+  <select id="apReason"><option value="">Choose…</option><option>I made this transaction</option><option>Emergency payment (medical, rent, salary)</option><option>Payment to a known contact</option><option>The settlement issue was fixed</option><option>Other</option></select>
+  <label for="apInfo" class="mt8">Additional information</label><textarea id="apInfo" rows="3" maxlength="500"></textarea>
+  <small class="ferr" id="apErr"></small>
+  <button class="go" type="submit">Submit appeal</button>
+ </form>
+</div>
+<div class="card"><h3>Reviewer dashboard <span class="badge SIM">simulated</span></h3>
+ <div id="review"><p class="muted">Nothing awaiting review.</p></div>
+ <button class="chip mt" id="resetCases" type="button">Clear simulated cases</button>
+</div>
+</div>
+<div class="card mt"><h3>Why this matters</h3>
+<ul class="harms">
+<li><b>False positives harm genuine customers.</b> A blocked payment can mean missed rent, salary or a medical bill. The VERIFY band uses a low-friction step-up instead of a block.</li>
+<li><b>Emergency payments.</b> Appeals marked as emergencies are prioritised; a hold never extends to the whole wallet.</li>
+<li><b>Fairness.</b> No demographic or location features are used. Decisions cite specific balance facts the customer can check.</li>
+<li><b>Privacy.</b> The API does not log amounts or balances; logs carry a request ID, decision and rule codes only.</li>
+<li><b>Accountability.</b> Every hold has a human reviewer, a recorded reason and an audit trail; wrongful holds are tracked as model errors.</li>
+</ul></div>
+</section>
+</div>
+<footer><div class="wrap">Case Study 24 · Foundations of AI, ML &amp; DS + ML Model Building · Dataset: PaySim (synthetic, Kaggle) · Currency units illustrative</div></footer>
+<script src="app.js"></script>
 </body></html>

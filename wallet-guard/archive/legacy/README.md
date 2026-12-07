@@ -1,8 +1,7 @@
-# Archived artifacts
+# Archived artifacts (not used by the current system)
 
-These files are retained from an earlier project iteration but are not used by the current notebooks, training pipeline, API, or dashboard:
+- `v1_model/`: the v1 model (random stratified split, 17 features, median imputer, single 0.5 / 0.9991 thresholds). It is kept so notebook 03 can show the v1 score and feature contributions for the "money never arrives" transaction (0.141%).
+- `v1_reports/`: v1 plots, confusion matrices, threshold summary, error analysis, screenshots and the v1 project-report PDF with its generator script. Their numbers come from the v1 random split and are **not** comparable with the v2 chronological results.
+- `previous_api/`: an earlier standalone scoring implementation.
 
-- `previous_api/model.py` and `previous_api/model.json`: the previous standalone scoring implementation and its model.
-- `filtered.npz`: an earlier filtered-data export. The current pipeline reads and writes the Parquet files under `data/processed/`.
-
-The active API loads `models/xgboost_model.json` through `api/predictor.py`. Do not use the archived files as current model artifacts.
+The live system uses `models/post_transaction/` and `models/pre_transaction/` through `api/model.py`.

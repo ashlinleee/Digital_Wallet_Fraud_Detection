@@ -1,0 +1,81 @@
+{
+  "local": {
+    "label": "local",
+    "url": "http://127.0.0.1:8011",
+    "measured_at": "2026-12-07T22:11:48Z",
+    "environment": "local uvicorn on the development machine (no network)",
+    "first_request": {
+      "note": "First request of this run on a new connection. It is a true cold start only if the server/function instance was idle or newly started.",
+      "end_to_end_ms": 47.5,
+      "server_processing_ms": 2.607,
+      "model_inference_ms": 1.833,
+      "ok": true
+    },
+    "warmup_requests": 10,
+    "sequential": {
+      "requests": 1000,
+      "successful": 1000,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 1.625,
+      "requests_per_second": 615.4,
+      "end_to_end_ms": {
+        "mean": 1.59,
+        "median": 1.48,
+        "min": 1.28,
+        "max": 26.02,
+        "p95": 2.17,
+        "p99": 3.03
+      },
+      "server_processing_ms": {
+        "mean": 0.57,
+        "median": 0.53,
+        "min": 0.45,
+        "max": 2.07,
+        "p95": 0.74,
+        "p99": 1.32
+      },
+      "model_inference_ms": {
+        "mean": 0.28,
+        "median": 0.26,
+        "min": 0.2,
+        "max": 1.27,
+        "p95": 0.36,
+        "p99": 0.75
+      }
+    },
+    "concurrent": {
+      "workers": 10,
+      "requests": 1000,
+      "successful": 1000,
+      "errors": 0,
+      "error_rate": 0.0,
+      "wall_seconds": 0.947,
+      "requests_per_second": 1055.42,
+      "end_to_end_ms": {
+        "mean": 9.41,
+        "median": 8.99,
+        "min": 4.7,
+        "max": 30.75,
+        "p95": 12.25,
+        "p99": 16.82
+      },
+      "server_processing_ms": {
+        "mean": 2.22,
+        "median": 2.03,
+        "min": 0.67,
+        "max": 7.66,
+        "p95": 3.96,
+        "p99": 4.88
+      },
+      "model_inference_ms": {
+        "mean": 1.06,
+        "median": 0.92,
+        "min": 0.27,
+        "max": 5.1,
+        "p95": 2.09,
+        "p99": 3.31
+      }
+    }
+  }
+}

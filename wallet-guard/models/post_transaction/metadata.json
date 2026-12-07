@@ -1,0 +1,88 @@
+{
+  "mode": "post_transaction",
+  "version": "post-v2.0.0",
+  "variant": "engineered",
+  "trained_at": "2026-12-07T22:14:11Z",
+  "feature_names": [
+    "isTransfer",
+    "amount",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "origBalanceError",
+    "destBalanceError"
+  ],
+  "calibration": {
+    "method": "sigmoid",
+    "a": 1.1041313133993984,
+    "b": -0.0998229925780544
+  },
+  "thresholds": {
+    "verify": 0.25,
+    "hold": 0.25988897550537593
+  },
+  "threshold_rules": {
+    "verify_rule": "minimum validation cost C_FN\u00b7FN + C_VERIFY\u00b7FP with C_FN=25, C_VERIFY=0.2; lowest tied threshold (Bayes-optimal for calibrated scores \u2248 0.0079)",
+    "hold_rule": "minimum validation cost C_FN\u00b7FN + C_HOLD\u00b7FP with C_FN=25, C_HOLD=1; midpoint of the tied range (Bayes-optimal \u2248 0.0385)"
+  },
+  "split": {
+    "train": [
+      1,
+      300
+    ],
+    "validation": [
+      301,
+      400
+    ],
+    "test": [
+      401,
+      743
+    ]
+  },
+  "test_metrics": {
+    "at_verify": {
+      "threshold": 0.25,
+      "average_precision": 0.9994423044907655,
+      "pr_auc_trapezoid": 0.9994422685628302,
+      "roc_auc": 0.9997449669021456,
+      "precision": 0.999196356817573,
+      "recall": 0.9983940042826552,
+      "f1": 0.9987950194135761,
+      "accuracy": 0.9999626359118706,
+      "fpr": 1.2650914871993827e-05,
+      "fnr": 0.0016059957173447537,
+      "tn": 237134,
+      "fp": 3,
+      "fn": 6,
+      "tp": 3730
+    },
+    "at_hold": {
+      "threshold": 0.25988897550537593,
+      "average_precision": 0.9994423044907655,
+      "pr_auc_trapezoid": 0.9994422685628302,
+      "roc_auc": 0.9997449669021456,
+      "precision": 0.999196356817573,
+      "recall": 0.9983940042826552,
+      "f1": 0.9987950194135761,
+      "accuracy": 0.9999626359118706,
+      "fpr": 1.2650914871993827e-05,
+      "fnr": 0.0016059957173447537,
+      "tn": 237134,
+      "fp": 3,
+      "fn": 6,
+      "tp": 3730
+    }
+  },
+  "params": {
+    "n_estimators": 200,
+    "max_depth": 6,
+    "learning_rate": 0.1,
+    "subsample": 0.9,
+    "colsample_bytree": 0.9,
+    "tree_method": "hist",
+    "eval_metric": "aucpr",
+    "random_state": 42,
+    "n_jobs": 8
+  }
+}

@@ -1,163 +1,179 @@
-# WalletGuard — PaySim Fraud Detection
+# WalletGuard: hybrid fraud detection for a digital wallet
 
-WalletGuard is an end-to-end fraud-detection project for PaySim mobile-money `TRANSFER` and `CASH_OUT` transactions. It includes chunked data processing, balance-error feature engineering, XGBoost and SMOTE comparison, a FastAPI scoring service, latency measurement, and customer-protection guidance.
+WalletGuard screens PaySim mobile-money `TRANSFER` and `CASH_OUT` transactions with three independent layers:
 
-## Project layout
+1. **Input validation.** Malformed input is rejected with the decision `INVALID`.
+2. **Calibrated XGBoost risk score.** There are two models: one for post-transaction monitoring and one for pre-transaction authorization.
+3. **Financial-consistency and business rules.** These cover receiver not credited, ledger mismatch, settlement pending, missing balances, possible fees and full-balance transfers.
+
+The final decision is APPROVE, VERIFY, REVIEW or HOLD: the most severe of the ML band and the rule results. It comes with reason codes, explanations, expected-versus-actual balances, TreeSHAP feature contributions and a recommended action. The ML score itself is never altered by the rules.
+
+Live demo: https://digital-wallet-fraud-detection.vercel.app · API docs: `/api/docs`
+
+> PaySim is **synthetic**. The metrics below come from a simulator with strong artifacts and do **not** predict real-world fraud-detection performance. The app is not connected to any bank or payment system, and its holds, OTPs and appeals are simulations. Currency units are illustrative.
+
+## Layout
 
 ```text
 wallet-guard/
-├── data/
-│   ├── raw/PaySim_dataset.csv
-│   └── processed/{filtered.parquet,features.parquet}
-├── notebooks/{01_data_loading,02_features,03_model}.ipynb
-├── models/{xgboost_model.json,preprocessing.joblib,feature_names.json,threshold.json}
-├── api/{main.py,schemas.py,predictor.py}
-├── tests/{test_api.py,test_validation.py,test_feature_consistency.py}
-├── reports/{WalletGuard_Project_Report.pdf,model_comparison.csv,error_analysis.md,threshold_validation.csv,latency_report.csv,confusion_matrices/,plots/,screenshots/}
-├── docs/{POLICY.md,POLICY.pdf}
-├── scripts/{train_export.py,test_latency.py,export_policy_pdf.py,export_project_report.py}
-├── archive/legacy/       # Superseded artifacts retained for reference
-├── requirements.txt      # API runtime deps (Vercel)
-├── requirements-dev.txt  # notebooks, training, tests
-└── README.md
+├── api/            features.py (shared), model.py, rules.py, config.py, schemas.py, main.py, index.py (Vercel)
+├── models/         post_transaction/ and pre_transaction/ → model.json + metadata.json
+├── public/         dashboard (index.html, app.js, app.css), metrics.json, examples.json, latency.json, plots/
+├── scripts/        data_pipeline.py, train_export.py, benchmark_latency.py, build_notebooks.py, export_policy_pdf.py
+├── notebooks/      01_data_loading, 02_features, 03_model (executed)
+├── reports/        model_metrics.json, model_comparison.csv, data_loading.json, latency_*.json, training_log.txt, plots/
+├── docs/           POLICY.md/.pdf, ARCHITECTURE.md
+├── tests/          80 tests: features, rules, API, validation, training artifacts
+└── archive/legacy/ v1 model and reports, kept for before/after comparison
 ```
 
-Generated datasets, trained model files, reports, and plots appear after the notebooks run. The raw PaySim file is included locally as `data/raw/PaySim_dataset.csv` and is excluded from Git because of its size.
-
-## Environment setup
-
-The notebooks and API were executed with Python 3.11.16. Use Python 3.11 for the reproducible setup:
+## Setup
 
 ```bash
 cd wallet-guard
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements-dev.txt
-python -m ipykernel install --user --name wallet-guard --display-name "Python (WalletGuard)"
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt     # requirements.txt = API runtime only
+brew install libomp                     # macOS only, for XGBoost
 ```
 
-On macOS, install XGBoost's OpenMP runtime before running the API or training:
+Place the PaySim CSV at `data/raw/PaySim_dataset.csv`. It is not in Git because it is 494 MB.
+
+## Reproduce
 
 ```bash
-brew install libomp
+python scripts/data_pipeline.py --compare   # → data/processed/filtered.parquet, reports/data_loading.json
+python scripts/train_export.py              # → models/, reports/, public/metrics.json, public/plots/
+python scripts/build_notebooks.py && jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb
+pytest                                      # 80 tests
+uvicorn api.main:app --port 8000            # dashboard at http://127.0.0.1:8000/dashboard/
+python scripts/benchmark_latency.py --url http://127.0.0.1:8000 --label local -n 1000
+python scripts/export_policy_pdf.py         # docs/POLICY.pdf
 ```
 
-The PaySim CSV is not committed to Git. If it is absent, obtain the dataset from its official source and place `PaySim_dataset.csv` at `data/raw/PaySim_dataset.csv`. Start Jupyter from this project directory and select the `Python (WalletGuard)` kernel:
+## What changed in v2 and why
 
-```bash
-jupyter lab
-```
+### Confirmed flaws found in v1
 
-## Run the notebooks in order
+| # | Flaw | Root cause | Fix |
+|---|---|---|---|
+| 1 | "Money never arrives" (TRANSFER 20,000; receiver 5,000 → 5,000) got **APPROVE** at 0.141% | PaySim fraud almost always leaves the receiver at 0 → 0. Only 0.34% of fraud TRANSFERs (and 0.14% of genuine ones) show "funded receiver not credited", so the model never learned it. The exact sender debit (`newbalanceOrig`, −9.2 log-odds) dominated the score. | An independent reconciliation rule (`RECEIVER_NOT_CREDITED`) now gives **REVIEW**. The ML score is left unchanged. |
+| 2 | Monetary columns stored as float32 | Memory optimisation | float32 corrupts ≥ 1 cent in **997,575** amounts (maximum error 3.73), which distorts balance errors. All money is now float64. |
+| 3 | Random stratified split | Hides temporal drift and lets future patterns leak into training | Chronological split by `step`. |
+| 4 | Threshold chosen to hit a recall floor; output labelled "fraud probability" | No calibration or cost model | Calibration is chosen on validation. The output is called an "ML risk score". Thresholds come from validation costs and are configurable. |
+| 5 | One model that uses after-balances for every decision | After-balances do not exist at authorization time | Separate pre-transaction model and mode switch. |
+| 6 | No rule layer, reason codes, request IDs, INVALID decision or structured errors; CORS `*` | n/a | Hybrid engine, structured responses, restricted CORS. |
+| 7 | Runtime pulled in pandas, scikit-learn and a pickled imputer | Imputer never needed (features cannot be NaN) | Runtime is NumPy + `xgboost-cpu`; no pickle. |
+| 8 | Latency reported from a single request | n/a | Benchmark of 1,000 requests: sequential, concurrent, first request reported separately. |
 
-Run these notebooks in order:
+### Data loading (FDS-CO2). Measured in `reports/data_loading.json`
 
-1. `notebooks/01_data_loading.ipynb` reads the raw CSV in chunks and writes `data/processed/filtered.parquet`.
-2. `notebooks/02_features.ipynb` derives and validates sender/destination balance-error features and writes `data/processed/features.parquet`.
-3. `notebooks/03_model.ipynb` trains and compares baseline, weighted, and SMOTE XGBoost models; exports the selected model, preprocessing, feature order, and threshold; and checks notebook/API feature and probability consistency. Evidence is saved in `reports/`.
+| | Frame memory | Peak RSS | Time |
+|---|---|---|---|
+| Naive `read_csv` (all columns, default dtypes) | 740.5 MB | 1,274 MB | 1.8 s |
+| Chunked, `usecols`, explicit dtypes, filter per chunk | **121.9 MB** | **710 MB** | 2.4 s |
 
-To execute notebook 03 headlessly after notebooks 01 and 02 have run:
+The file has 6,362,620 rows, of which 2,770,409 are TRANSFER + CASH_OUT. 8,213 are fraud (0.296%): 4,097 TRANSFER and 4,116 CASH_OUT. `isFlaggedFraud` fires on 16 rows (all fraud) and is excluded.
 
-```bash
-jupyter nbconvert --to notebook --execute --inplace \
-  --ExecutePreprocessor.timeout=3600 notebooks/03_model.ipynb
-```
+### Leakage controls
 
-The training script intentionally caps the majority-class training sample at 200,000 rows for practical run time, retains all minority examples, and leaves validation/test sets at their natural class distribution. The notebook and report state this sampling choice.
+- **Split:** train steps 1–300 (1,780,544 rows, 3,401 frauds), validation 301–400 (748,992 rows, 1,076 frauds), test 401–743 (240,873 rows, 3,736 frauds).
+- **Training data:** the training majority class is capped at 500,000 rows, and every fraud is kept. `scale_pos_weight` = 500,000 / 3,401 = 147.0, computed on the training set.
+- **Validation only:** SMOTE and SMOTENC are fitted on training rows only. Feature ablation, model selection, calibration and thresholds use validation data only.
+- **Test set:** used once, for reporting.
+- **Excluded from features:** `isFlaggedFraud`, account names, and `step` itself (only `hour = step mod 24` is used).
 
-## Start and test the API
+### Feature engineering (MLB-CO1)
 
-Run from the project root after completing the notebooks:
+Every candidate feature in the brief was implemented in `api/features.py`, with division-by-zero floors, ratio caps, NaN and infinity checks and sub-cent noise rounding, and was evaluated by a validation-only group ablation (notebook 02, `public/plots/feature_ablation.png`). No group improved validation average precision by ≥ 0.0005, so the selected post-transaction model keeps the six original columns plus the signed `origBalanceError` and `destBalanceError`.
 
-```bash
-uvicorn api.main:app --reload --port 8000
-```
+The balance errors are what matter:
 
-Dashboard: <http://127.0.0.1:8000/dashboard/>  
-Interactive API documentation: <http://127.0.0.1:8000/docs>
+| Test set, same split, weighting and rows | Features | Val AP | Test AP | Recall@0.5 | FP@0.5 |
+|---|---|---|---|---|---|
+| Original PaySim columns | 6 | 0.9105 | 0.9828 | 99.09% | 1,148 |
+| v1 engineered set | 17 | 0.9998 | 1.0000 | 99.95% | 5 |
+| v2 selected set | 8 | 0.9998 | 0.9997 | 99.95% | 11 |
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/` | Service information |
-| GET | `/health` | API/model readiness |
-| POST | `/predict` | Score a transaction |
-| GET | `/dashboard/` | Local model-results dashboard |
+The pre-transaction model uses only features known before execution: `isTransfer`, amount, both before-balances, amount/balance ratio, full-balance attempt, insufficient balance, zero-balance flags and hour.
 
-Example request:
+### Models (MLB-CO3). Untouched test set, threshold 0.5, from `reports/model_metrics.json`
 
-```json
-{
-  "type": "TRANSFER",
-  "amount": 5000,
-  "oldbalanceOrg": 10000,
-  "newbalanceOrig": 5000,
-  "oldbalanceDest": 2000,
-  "newbalanceDest": 7000,
-  "step": 25
-}
-```
+AP is step-wise average precision. PR-AUC (trap.) is the trapezoidal area under the PR curve.
 
-The response contains the score, model threshold decision, risk band, recommended action, and engineered features. A high score can pause only the transaction; the model does not freeze a wallet.
+| Post-transaction | Sampling | spw | Val AP | Test AP | PR-AUC trap. | ROC-AUC | Precision | Recall | F1 | Accuracy | FPR | FNR | TP/FP/FN/TN | Train s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| baseline_raw | none | — | 0.91307 | 0.98318 | 0.98318 | 0.99966 | 0.9806 | 0.8249 | 0.8961 | 0.99703 | 0.000257 | 0.1751 | 3082/61/654/237076 | 1.5 |
+| raw_scale_pos_weight | none | 147.0 | 0.91054 | 0.98277 | 0.98278 | 0.99961 | 0.7633 | 0.9909 | 0.8623 | 0.99509 | 0.004841 | 0.0091 | 3702/1148/34/235989 | 1.3 |
+| legacy_v1_features_spw | none | 147.0 | 0.99983 | 0.99996 | 0.99996 | 1.00000 | 0.9987 | 0.9995 | 0.9991 | 0.99997 | 0.000021 | 0.0005 | 3734/5/2/237132 | 1.9 |
+| **engineered ★** | none | — | 0.99979 | 0.99944 | 0.99944 | 0.99974 | 0.9992 | 0.9984 | 0.9988 | 0.99996 | 0.000013 | 0.0016 | 3730/3/6/237134 | 2.0 |
+| engineered_scale_pos_weight | none | 147.0 | 0.99976 | 0.99969 | 0.99969 | 0.99993 | 0.9971 | 0.9995 | 0.9983 | 0.99995 | 0.000046 | 0.0005 | 3734/11/2/237126 | 1.3 |
+| engineered_smote | SMOTE | — | 0.99982 | 0.99978 | 0.99978 | 0.99999 | 0.9837 | 0.9995 | 0.9915 | 0.99973 | 0.000261 | 0.0005 | 3734/62/2/237075 | 2.7 |
+| engineered_smotenc | SMOTENC | — | 0.99974 | 0.99991 | 0.99991 | 1.00000 | 0.9850 | 0.9989 | 0.9919 | 0.99975 | 0.000240 | 0.0011 | 3732/57/4/237080 | 6.6 |
 
-Run automated checks:
+**Selection.** The engineered variants tie on validation AP (within 0.001), so the tie is broken by the lowest validation FPR and then by avoiding synthetic data. That gives `engineered`. SMOTE and SMOTENC raise false positives about five-fold at the same recall. Single-row inference takes about 0.13 ms for every variant. The test set was not used for selection. (On test, the v1 feature set happens to score slightly higher, which illustrates why selection must not use test data.)
 
-```bash
-pytest -q
-```
+**Operating point.** Sigmoid calibration, VERIFY ≥ 0.250 and HOLD ≥ 0.260, chosen on validation. On the test set this gives precision 99.92%, recall 99.84%, FPR 0.0013% and 6 missed frauds. All 6 are escalated by the rules: in the final decisions, **no test fraud is APPROVED** (3,730 HOLD, 4 REVIEW, 2 VERIFY).
 
-Measure client-observed latency in a second terminal while the API is running:
+**Cost of the rules.** 17,917 genuine test rows (7.6%) go to REVIEW, mostly `RECEIVER_PARTIALLY_CREDITED`, and 197,337 are conditionally approved, mostly because the sender balance is untracked or insufficient. Both are PaySim ledger artifacts. On a real ledger they would be genuine reconciliation exceptions.
 
-```bash
-python scripts/test_latency.py http://127.0.0.1:8000 200
-```
+**Pre-transaction model.** `pre_baseline` reaches test AP 0.99993 with before-execution data only. This is a **simulator artifact**, not a deployable result: in PaySim, fraud moves exactly the full balance, while 89–96% of genuine rows have `amount > oldbalanceOrg`.
 
-The script writes actual successful/failed request counts and latency summaries to `reports/latency_report.csv`. Do not substitute model-only inference time for end-to-end request time.
+**Calibration.** Isotonic calibration collapses the separated scores into 3 levels and loses ranking, so it is excluded. Sigmoid (Platt) is chosen. Test Brier: post 3.96e-5 → 3.95e-5. Pre 3.02e-5 → 3.13e-5 (worse) because test-period prevalence (1.55%) is about 10× that of validation (0.14%). Scores are therefore labelled "ML risk score", not probabilities.
 
-Regenerate the required policy PDF after editing the policy source:
+**Before vs after (v1 → v2).** v1 reported PR-AUC 0.9972 and recall 98.8% on a random split. Those figures are not comparable with the chronological v2 split. The v1 model's score for the reported transaction was 0.141% with decision APPROVE. The legitimately retrained v2 model scores it at about 0.00001%. Its final decision is **REVIEW**, from the rule, with consistency `FAILED`.
 
-```bash
-python scripts/export_policy_pdf.py
-```
+### API (MLB-CO4)
 
-After running the notebooks and producing the reports, build the full submission report:
+- **Endpoints:** `POST /api/predict`, `GET /api/health`, `GET /api/model`, plus docs at `/api/docs`.
+- **Request IDs:** taken from `X-Request-ID`, or generated if absent.
+- **Errors:** structured `INVALID` and `ERROR` bodies.
+- **Logging:** no amounts in logs.
+- **Models:** loaded once per process.
+- **CORS:** restricted via `WG_ALLOWED_ORIGINS`.
+- **Thresholds:** configurable via `WG_<MODE>_VERIFY_THRESHOLD` and `WG_<MODE>_HOLD_THRESHOLD`.
 
-```bash
-python scripts/export_project_report.py
-```
+The response contains the request ID, model version, scoring mode, ML risk score, final decision, financial-consistency status, triggered rules, explanations (ML, rules, decision), engineered features, expected and actual balances, recommended action and latency.
 
-This writes `reports/WalletGuard_Project_Report.pdf` with the executed methods, model metrics, threshold/error analysis, plots, API and consistency evidence, latency results, policy summary, and limitations.
+### Latency, measured (`reports/latency_*.json`, shown on the dashboard)
 
-## Results and limitations
+| Local (uvicorn, no network) | n | Mean | Median | P95 | P99 | Max | req/s | Errors |
+|---|---|---|---|---|---|---|---|---|
+| Sequential end-to-end ms | 1,000 | 1.59 | 1.48 | 2.17 | 3.03 | 26.02 | 615 | 0 |
+| Concurrent (10 workers) end-to-end ms | 1,000 | 9.41 | 8.99 | 12.25 | 16.82 | 30.75 | 1,055 | 0 |
+| Model inference ms (sequential) | | 0.28 | 0.26 | 0.36 | 0.75 | | | |
 
-`reports/model_comparison.csv` is written from the completed training run; it reports PR-AUC, ROC-AUC, precision, recall, F1, accuracy, false-positive rate, and confusion-matrix counts for the baseline, class-weighted, and SMOTE experiments. ROC and precision-recall curves, and confusion-matrix plots for each model, are saved under `reports/plots/` and `reports/confusion_matrices/`. `reports/threshold_validation.csv` and `reports/threshold_validation_summary.json` provide validation-set threshold evidence; `models/threshold.json` records the selected operating threshold.
+The first request of the run took 47.5 ms end to end. Deployed Vercel results are in `reports/latency_deployed.json` and on the dashboard.
 
-Screenshots of the running dashboard and an API prediction are saved under `reports/screenshots/`.
+### Customer protection (FDS-CO5)
 
-The executed run used 205,338 sampled training rows and an untouched, natural-prevalence test set of 554,082 rows. At threshold 0.5:
+See `docs/POLICY.md`. The dashboard simulates the full flow: flag → hold this payment only → notify → OTP → confirm or dispute → appeal → reviewer release/reject/escalate → audit trail.
 
-| Model | PR-AUC | Precision | Recall | FPR |
-|---|---:|---:|---:|---:|
-| Baseline XGBoost | 0.9270 | 72.3% | 87.9% | 0.1001% |
-| Raw features + `scale_pos_weight` | 0.9280 | 25.3% | 99.6% | 0.8745% |
-| Engineered + `scale_pos_weight` | 0.9972 | 95.0% | 99.7% | 0.0156% |
-| Engineered + SMOTE | 0.9976 | 94.9% | 99.8% | 0.0159% |
+## Deliverables and objectives
 
-The validation-selected hold threshold was 0.999127. On the untouched test set it produced 98.78% recall and 0.0040% FPR, so it did **not** meet the 99% recall goal on test data. These are one local run's results, not a production guarantee.
-
-The final API latency run completed 200/200 requests successfully on localhost: average 6.27 ms, median 5.88 ms, and p95 7.20 ms. Full local measurements are saved in `reports/latency_report.csv`.
-
-PaySim is synthetic. Balance behavior and performance may not generalize to a real wallet provider. The training sample cap and random stratified split also limit conclusions about future-period performance. Fraud scores are decision-support signals, not proof of wrongdoing. Consult [docs/POLICY.md](docs/POLICY.md) for the appeal, human-review, and customer-protection process.
-
-### False-positive and false-negative analysis
-
-The engineered, class-weighted model's untouched test set contained 552,439 legitimate and 1,643 fraudulent transactions. At the 0.50 review threshold, it flagged 86 legitimate transactions (0.0156% FPR) and missed 5 frauds (0.30% of test frauds). At the validation-selected 0.999127 hold threshold, it flagged 22 legitimate transactions for the high-risk hold band (0.0040% FPR) and 20 frauds fell below that hold threshold (1.22% of test frauds). Of those 20, 15 were still above 0.50 and would be queued for review; 5 were below 0.50 and would be approved by the API.
-
-Raising the threshold reduced high-band false positives by 64 while increasing frauds below the threshold by 15. The trade-off is not a claim that one threshold is universally best: `reports/error_analysis.md` documents the confusion counts, rates, API decision bands, and limitations. A medium-band false positive can delay a legitimate payment; a high-band false positive can pause that transaction. A false negative can allow a fraudulent payment. Thresholds should be reviewed against real outcomes and customer impact before deployment.
+| # | Deliverable | Where | Objective |
+|---|---|---|---|
+| 1 | Data-loading notebook | `notebooks/01_data_loading.ipynb`, `scripts/data_pipeline.py` | FDS-CO2 |
+| 2 | Feature-engineering notebook | `notebooks/02_features.ipynb`, `api/features.py` | MLB-CO1 |
+| 3 | Model notebook (XGBoost vs SMOTE) | `notebooks/03_model.ipynb`, `scripts/train_export.py` | MLB-CO3 |
+| 4 | FastAPI package | `api/`, `models/` | MLB-CO4 |
+| 5 | Latency script | `scripts/benchmark_latency.py`, `reports/latency_*.json` | MLB-CO4 |
+| 6 | README | this file | all |
+| 7 | Policy note | `docs/POLICY.md` (+ PDF) | FDS-CO5 |
+| 8 | Frontend | `public/` | MLB-CO4, FDS-CO5 |
+| 9 | Test suite | `tests/` (80 tests) | MLB-CO4 |
+| 10 | Architecture | `docs/ARCHITECTURE.md` | all |
 
 ## Deploying to Vercel
 
-1. Import the GitHub repo in Vercel and set **Root Directory** to `wallet-guard`.
-2. Framework preset: **Other** (the Python function is `api/index.py`). No build command needed.
-3. `requirements.txt` holds only runtime deps (`xgboost-cpu` keeps the function under the size limit); `public/` is served as the static dashboard and `/api/*` is routed to FastAPI.
-4. After deploy, check `https://<your-app>.vercel.app/api/health`.
+1. Import the repository and set **Root Directory** to `wallet-guard`, with Framework Preset **Other** and no build command.
+2. `api/index.py` is the function, and `vercel.json` routes `/api/*` and bundles `models/**`. `public/` is served statically.
+3. Optional environment variables: `WG_ALLOWED_ORIGINS`, and threshold overrides.
+4. Check `/api/health` after each deploy.
+
+## Limitations
+
+- PaySim is synthetic, and its artifacts make both models look near-perfect. Real-world performance is unknown.
+- Customer history features (velocity, beneficiary age) are not used: PaySim sender IDs almost never repeat, and the UI cannot supply history.
+- Calibration is fitted on validation steps with a different fraud prevalence from the test period.
+- The appeal and review flow is a browser-only simulation with no real notifications, identity checks or persistence.
+- Rule tolerances (fees, settlement) are illustrative defaults.

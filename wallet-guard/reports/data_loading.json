@@ -1,0 +1,48 @@
+{
+  "naive": {
+    "method": "pd.read_csv, default dtypes, all 11 columns, filter after load",
+    "seconds": 1.96,
+    "rows_read": 6362620,
+    "rows_kept": 2770409,
+    "frame_memory_mb": 740.5,
+    "peak_rss_mb": 1031.9
+  },
+  "optimized": {
+    "method": "chunksize=500,000, usecols, explicit dtypes (float64 money), filter per chunk",
+    "seconds": 1.93,
+    "rows_read": 6362620,
+    "rows_kept": 2770409,
+    "frame_memory_mb": 121.9,
+    "peak_rss_mb": 782.5,
+    "all_type_counts": {
+      "CASH_OUT": 2237500,
+      "PAYMENT": 2151495,
+      "CASH_IN": 1399284,
+      "TRANSFER": 532909,
+      "DEBIT": 41432
+    },
+    "kept_type_counts": {
+      "CASH_OUT": 2237500,
+      "TRANSFER": 532909
+    },
+    "fraud_rows": 8213,
+    "genuine_rows": 2762196,
+    "fraud_rate": 0.002964544224336551,
+    "fraud_by_type": {
+      "CASH_OUT": 4116,
+      "TRANSFER": 4097
+    },
+    "step_range": [
+      1,
+      743
+    ],
+    "isFlaggedFraud": {
+      "flagged_total": 16,
+      "flagged_and_fraud": 16
+    },
+    "float32_precision_check": {
+      "rows_with_cent_error_if_float32": 997575,
+      "max_abs_error_if_float32": 3.730000004172325
+    }
+  }
+}

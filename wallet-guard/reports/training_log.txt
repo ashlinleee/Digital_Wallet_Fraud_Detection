@@ -1,0 +1,63 @@
+{
+ "train": {
+  "steps": [
+   1,
+   300
+  ],
+  "rows": 1780544,
+  "frauds": 3401,
+  "fraud_rate": 0.0019100903993386291
+ },
+ "validation": {
+  "steps": [
+   301,
+   400
+  ],
+  "rows": 748992,
+  "frauds": 1076,
+  "fraud_rate": 0.0014365974536443647
+ },
+ "test": {
+  "steps": [
+   401,
+   743
+  ],
+  "rows": 240873,
+  "frauds": 3736,
+  "fraud_rate": 0.015510248139060833
+ },
+ "train_used": {
+  "steps": [
+   1,
+   300
+  ],
+  "rows": 503401,
+  "frauds": 3401,
+  "fraud_rate": 0.006756045379329799
+ }
+}
+Feature selection (validation only)…
+  ablation absolute_errors            AP without=0.99999 Δ=+0.00000
+  ablation error_ratios               AP without=0.99999 Δ=+0.00001
+  ablation amount_to_sender_balance   AP without=0.99997 Δ=+0.00002
+  ablation balance_changes            AP without=0.99997 Δ=+0.00002
+  ablation drain_and_zero_flags       AP without=1.00000 Δ=-0.00001
+  ablation insufficient_balance       AP without=1.00000 Δ=-0.00000
+  ablation discrepancy_flags          AP without=0.99999 Δ=+0.00000
+  ablation hour                       AP without=0.99999 Δ=+0.00000
+Training post_transaction…
+  post_transaction baseline_raw                 val AP=0.91307 test AP=0.98318 recall@0.5=0.8249 fpr=0.00026 (1.0s)
+  post_transaction raw_scale_pos_weight         val AP=0.91054 test AP=0.98277 recall@0.5=0.9909 fpr=0.00484 (1.0s)
+  post_transaction legacy_v1_features_spw       val AP=0.99983 test AP=0.99996 recall@0.5=0.9995 fpr=0.00002 (1.9s)
+  post_transaction engineered                   val AP=0.99979 test AP=0.99944 recall@0.5=0.9984 fpr=0.00001 (1.5s)
+  post_transaction engineered_scale_pos_weight  val AP=0.99976 test AP=0.99969 recall@0.5=0.9995 fpr=0.00005 (1.4s)
+  post_transaction engineered_smote             val AP=0.99982 test AP=0.99978 recall@0.5=0.9995 fpr=0.00026 (2.7s)
+  post_transaction engineered_smotenc           val AP=0.99974 test AP=0.99991 recall@0.5=0.9989 fpr=0.00024 (7.6s)
+  selected engineered; thresholds verify=0.2500 hold=0.2599; calibration=sigmoid
+Training pre_transaction…
+  pre_transaction pre_baseline                 val AP=0.99995 test AP=0.99993 recall@0.5=0.9979 fpr=0.00000 (1.3s)
+  pre_transaction pre_scale_pos_weight         val AP=0.99991 test AP=0.99983 recall@0.5=0.9984 fpr=0.00001 (1.3s)
+  pre_transaction pre_smotenc                  val AP=0.99923 test AP=0.99999 recall@0.5=0.9984 fpr=0.00000 (17.2s)
+  selected pre_baseline; thresholds verify=0.0083 hold=0.6846; calibration=sigmoid
+Done.
+EXIT 0

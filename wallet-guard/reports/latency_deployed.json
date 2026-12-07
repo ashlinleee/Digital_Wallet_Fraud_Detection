@@ -1,0 +1,79 @@
+{
+  "label": "deployed",
+  "url": "https://digital-wallet-fraud-detection.vercel.app",
+  "measured_at": "2026-12-07T22:20:36Z",
+  "environment": "deployed Vercel serverless function, measured from the client over the internet",
+  "first_request": {
+    "note": "First request of this run on a new connection. It is a true cold start only if the server/function instance was idle or newly started.",
+    "end_to_end_ms": 303.7,
+    "server_processing_ms": 1.894,
+    "model_inference_ms": 1.006,
+    "ok": true
+  },
+  "warmup_requests": 10,
+  "sequential": {
+    "requests": 200,
+    "successful": 200,
+    "errors": 0,
+    "error_rate": 0.0,
+    "wall_seconds": 46.402,
+    "requests_per_second": 4.31,
+    "end_to_end_ms": {
+      "mean": 231.86,
+      "median": 230.03,
+      "min": 211.67,
+      "max": 338.46,
+      "p95": 259.77,
+      "p99": 279.81
+    },
+    "server_processing_ms": {
+      "mean": 2.04,
+      "median": 1.98,
+      "min": 1.78,
+      "max": 3.02,
+      "p95": 2.37,
+      "p99": 2.63
+    },
+    "model_inference_ms": {
+      "mean": 1.04,
+      "median": 1.02,
+      "min": 0.92,
+      "max": 1.69,
+      "p95": 1.21,
+      "p99": 1.4
+    }
+  },
+  "concurrent": {
+    "workers": 5,
+    "requests": 200,
+    "successful": 200,
+    "errors": 0,
+    "error_rate": 0.0,
+    "wall_seconds": 10.951,
+    "requests_per_second": 18.26,
+    "end_to_end_ms": {
+      "mean": 270.76,
+      "median": 233.35,
+      "min": 206.8,
+      "max": 2575.58,
+      "p95": 286.15,
+      "p99": 2285.37
+    },
+    "server_processing_ms": {
+      "mean": 2.31,
+      "median": 1.98,
+      "min": 1.74,
+      "max": 16.84,
+      "p95": 2.59,
+      "p99": 14.64
+    },
+    "model_inference_ms": {
+      "mean": 1.28,
+      "median": 1.02,
+      "min": 0.82,
+      "max": 14.52,
+      "p95": 1.55,
+      "p99": 12.55
+    }
+  }
+}

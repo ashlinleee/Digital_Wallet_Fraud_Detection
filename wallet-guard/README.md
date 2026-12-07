@@ -142,7 +142,13 @@ The response contains the request ID, model version, scoring mode, ML risk score
 | Concurrent (10 workers) end-to-end ms | 1,000 | 9.41 | 8.99 | 12.25 | 16.82 | 30.75 | 1,055 | 0 |
 | Model inference ms (sequential) | | 0.28 | 0.26 | 0.36 | 0.75 | | | |
 
-The first request of the run took 47.5 ms end to end. Deployed Vercel results are in `reports/latency_deployed.json` and on the dashboard.
+| Deployed (Vercel, measured from the client over the internet) | n | Mean | Median | P95 | P99 | Max | req/s | Errors |
+|---|---|---|---|---|---|---|---|---|
+| Sequential end-to-end ms | 200 | 231.86 | 230.03 | 259.77 | 279.81 | 338.46 | 4.3 | 0 |
+| Concurrent (5 workers) end-to-end ms | 200 | 270.76 | 233.35 | 286.15 | 2,285.37 | 2,575.58 | 18.3 | 0 |
+| Server processing / model inference, median ms | | | 1.98 / 1.02 | | | | | |
+
+Local first request of the run: 47.5 ms. Deployed first request: 303.7 ms. Deployed latency is about 99% network: the server spends about 2 ms per request. The deployed concurrent P99 and maximum (~2.3–2.6 s) are cold starts of new serverless instances spun up for parallel load. These are two different environments, so local and deployed numbers should not be compared directly.
 
 ### Customer protection (FDS-CO5)
 

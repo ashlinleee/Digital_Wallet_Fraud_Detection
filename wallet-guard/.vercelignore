@@ -1,0 +1,10 @@
+data_parts/
+data/
+notebooks/
+reports/
+docs/
+archive/
+scripts/
+tests/
+.venv/
+requirements-dev.txt

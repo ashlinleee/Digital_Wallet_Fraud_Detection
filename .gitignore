@@ -1,0 +1,8 @@
+.DS_Store
+.venv/
+*.csv
+_to_delete/
+work/
+__pycache__/
+.pytest_cache/
+.vercel

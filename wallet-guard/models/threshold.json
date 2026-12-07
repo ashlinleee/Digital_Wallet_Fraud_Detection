@@ -1,0 +1,8 @@
+{
+  "review": 0.5,
+  "hold": 0.999127209186554,
+  "validation_threshold": 0.999127209186554,
+  "validation_recall_floor": 0.99,
+  "threshold_selection": "highest validation threshold meeting the recall floor; F1 fallback",
+  "model": "engineered_scale_pos_weight"
+}

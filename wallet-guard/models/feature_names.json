@@ -1,0 +1,19 @@
+[
+  "isTransfer",
+  "amount",
+  "oldbalanceOrg",
+  "newbalanceOrig",
+  "oldbalanceDest",
+  "newbalanceDest",
+  "expectedOrigBalance",
+  "origBalanceError",
+  "absOrigBalanceError",
+  "origBalanceErrorRatio",
+  "expectedDestBalance",
+  "destBalanceError",
+  "absDestBalanceError",
+  "destBalanceErrorRatio",
+  "hour",
+  "origZeroBoth",
+  "destZeroBoth"
+]

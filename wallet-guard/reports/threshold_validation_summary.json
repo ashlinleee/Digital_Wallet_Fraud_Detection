@@ -1,0 +1,20 @@
+{
+  "selected_threshold": 0.999127209186554,
+  "recall_floor": 0.99,
+  "meets_recall_floor": true,
+  "selection_method": "highest validation threshold meeting recall floor; F1 fallback",
+  "validation_metrics": {
+    "threshold": 0.999127209186554,
+    "pr_auc": 0.9976922137520785,
+    "roc_auc": 0.9992122442789031,
+    "precision": 0.9822866344605475,
+    "recall": 0.9902597402597403,
+    "f1": 0.9862570735650767,
+    "accuracy": 0.9999181830870002,
+    "fpr": 5.309777230709821e-05,
+    "tn": 414308,
+    "fp": 22,
+    "fn": 12,
+    "tp": 1220
+  }
+}

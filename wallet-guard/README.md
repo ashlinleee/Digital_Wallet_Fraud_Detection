@@ -23,6 +23,7 @@ wallet-guard/
 ├── notebooks/      01_data_loading, 02_features, 03_model (executed)
 ├── reports/        model_metrics.json, model_comparison.csv, data_loading.json, latency_*.json, training_log.txt, plots/
 ├── docs/           POLICY.md/.pdf, ARCHITECTURE.md
+│   (project report: reports/WalletGuard_Project_Report_v2.pdf)
 ├── tests/          80 tests: features, rules, API, validation, training artifacts
 └── archive/legacy/ v1 model and reports, kept for before/after comparison
 ```
@@ -48,6 +49,7 @@ pytest                                      # 80 tests
 uvicorn api.main:app --port 8000            # dashboard at http://127.0.0.1:8000/dashboard/
 python scripts/benchmark_latency.py --url http://127.0.0.1:8000 --label local -n 1000
 python scripts/export_policy_pdf.py         # docs/POLICY.pdf
+python scripts/export_project_report.py     # reports/WalletGuard_Project_Report_v2.pdf
 ```
 
 ## What changed in v2 and why
@@ -69,8 +71,8 @@ python scripts/export_policy_pdf.py         # docs/POLICY.pdf
 
 | | Frame memory | Peak RSS | Time |
 |---|---|---|---|
-| Naive `read_csv` (all columns, default dtypes) | 740.5 MB | 1,274 MB | 1.8 s |
-| Chunked, `usecols`, explicit dtypes, filter per chunk | **121.9 MB** | **710 MB** | 2.4 s |
+| Naive `read_csv` (all columns, default dtypes) | 740.5 MB | 1,032 MB | 2.0 s |
+| Chunked, `usecols`, explicit dtypes, filter per chunk | **121.9 MB** | **782 MB** | 1.9 s |
 
 The file has 6,362,620 rows, of which 2,770,409 are TRANSFER + CASH_OUT. 8,213 are fraud (0.296%): 4,097 TRANSFER and 4,116 CASH_OUT. `isFlaggedFraud` fires on 16 rows (all fraud) and is excluded.
 
@@ -168,6 +170,7 @@ See `docs/POLICY.md`. The dashboard simulates the full flow: flag → hold this 
 | 8 | Frontend | `public/` | MLB-CO4, FDS-CO5 |
 | 9 | Test suite | `tests/` (80 tests) | MLB-CO4 |
 | 10 | Architecture | `docs/ARCHITECTURE.md` | all |
+| 11 | Project report (PDF) | `reports/WalletGuard_Project_Report_v2.pdf` | all |
 
 ## Deploying to Vercel
 
